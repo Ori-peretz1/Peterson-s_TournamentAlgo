@@ -1,3 +1,55 @@
+Peterson Tournament Lock for N Processes
+Overview
+This project extends the classic Peterson’s 2-process mutual exclusion algorithm to support N > 2 processes by structuring multiple Peterson locks in a tournament-style hierarchy.
+It was implemented within the xv6 operating system kernel to provide safe critical section access among multiple concurrent processes.
+
+Algorithm Function
+Peterson’s Lock (2-way) ensures mutual exclusion, deadlock freedom, and bounded waiting for exactly two contenders.
+
+Tournament Composition: Multiple Peterson locks are arranged in a binary tree. Each process competes in pairwise matches at each node it traverses toward the root.
+
+The winner at the root enters the critical section; upon completion, it releases all locks in reverse order.
+
+Implementation Details
+Lock Management:
+
+Global array of Peterson locks (MAX_PETERSON_LOCKS) stored in kernel space.
+
+Functions for initialization, creation, acquire, and release.
+
+Uses atomic operations (__sync_lock_test_and_set) to safely activate locks.
+
+Role Identification:
+Each participant in a Peterson lock is assigned a role (0 = left, 1 = right) for correct coordination.
+
+Volatile & Memory Barriers:
+Memory synchronization (__sync_synchronize) ensures correct visibility of shared flags and turn variables.
+
+Integration in xv6:
+Lock functions can be called by processes to coordinate access to shared kernel data structures without race conditions.
+
+Requirements During Development
+Correctly design the tournament structure for mapping N processes to binary lock nodes.
+
+Implement proper acquire/release sequences to avoid deadlock.
+
+Guarantee correctness by testing:
+
+At most one process in the critical section at a time.
+
+No deadlocks under heavy contention.
+
+Ensure memory consistency across CPU cores.
+
+Files
+kernel/petersonlock.c – Implementation of Peterson lock management.
+
+kernel/petersonlock.h – Data structures and function prototypes.
+
+Other kernel files – Integration with xv6 OS for process synchronization.
+
+
+
 A fork of xv6 with support for devcontainer.
 
 # Installation
